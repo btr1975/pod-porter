@@ -2,10 +2,10 @@
 utility functions for reading and writing files
 """
 
+import fnmatch
 import os
 import sys
 import tarfile
-import fnmatch
 from pod_porter.render.render import Render
 
 
@@ -137,6 +137,30 @@ def create_tar_gz_file(path: str, file_name: str, output_path: str) -> None:
                 tar.add(file_path, arcname=os.path.join(os.path.basename(path), os.path.relpath(file_path, path)))
 
 
+def _validate_tar_member(member: tarfile.TarInfo, output_root: str) -> None:
+    """Validate that a tar member is safe to extract beneath the output path.
+
+    :param member: The tar archive member to validate
+    :param output_root: The root directory where the archive will be extracted
+
+    :returns: Nothing; it raises an exception if the member is unsafe
+
+    :raises ValueError: If the member escapes the output path or uses an unsupported type
+    """
+    member_path = os.path.realpath(os.path.join(output_root, member.name))
+
+    try:
+        is_within_output = os.path.commonpath((output_root, member_path)) == output_root
+    except ValueError as error:
+        raise ValueError(f"Archive member escapes output path: {member.name}") from error
+
+    if not is_within_output:
+        raise ValueError(f"Archive member escapes output path: {member.name}")
+
+    if not (member.isdir() or member.isreg()):
+        raise ValueError(f"Unsupported archive member type: {member.name}")
+
+
 def extract_tar_gz_file(path: str, output_path: str) -> None:
     """Extract a tar.gz file
 
@@ -151,18 +175,7 @@ def extract_tar_gz_file(path: str, output_path: str) -> None:
     output_root = os.path.realpath(output_path)
     with tarfile.open(path, "r:gz") as tar:
         for member in tar.getmembers():
-            member_path = os.path.realpath(os.path.join(output_root, member.name))
-
-            try:
-                is_within_output = os.path.commonpath((output_root, member_path)) == output_root
-            except ValueError as error:
-                raise ValueError(f"Archive member escapes output path: {member.name}") from error
-
-            if not is_within_output:
-                raise ValueError(f"Archive member escapes output path: {member.name}")
-
-            if not (member.isdir() or member.isreg()):
-                raise ValueError(f"Unsupported archive member type: {member.name}")
+            _validate_tar_member(member=member, output_root=output_root)
 
             if sys.version_info >= (3, 12):
                 tar.extract(member, path=output_root, filter="data")
