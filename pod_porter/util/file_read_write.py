@@ -24,7 +24,7 @@ def write_file(path: str, file_name: str, data: str) -> None:
         file.write(data)
 
 
-def get_ignore_patterns(ignore_file_path: str) -> list:
+def get_ignore_patterns(ignore_file_path: str) -> list[str]:
     """Get the list of files and directories to ignore
 
     :param ignore_file_path: The path to the ignore file
@@ -33,7 +33,7 @@ def get_ignore_patterns(ignore_file_path: str) -> list:
 
     :raises OSError: If the ignore file cannot be read
     """
-    ignore_list = []
+    ignore_list: list[str] = []
     if not os.path.isfile(ignore_file_path):
         return ignore_list
 
@@ -50,7 +50,7 @@ def get_ignore_patterns(ignore_file_path: str) -> list:
     return ignore_list
 
 
-def should_ignore(path: str, patterns: list) -> bool:
+def should_ignore(path: str, patterns: list[str]) -> bool:
     """Check if a file or directory should be ignored
 
     :param path: The full path to the file or directory

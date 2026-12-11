@@ -180,16 +180,20 @@ def cli() -> None:  # pragma: no cover # pylint: disable=too-many-branches,too-m
 
     except AttributeError as error:
         print(f"\n !!! {error} !!! \n")
-        arg_parser.print_help()
+        if isinstance(arg_parser, ArgumentParser):
+            arg_parser.print_help()
 
     except FileNotFoundError as error:
         print(f"\n !!! {error} !!! \n")
-        arg_parser.print_help()
+        if isinstance(arg_parser, ArgumentParser):
+            arg_parser.print_help()
 
     except FileExistsError as error:
         print(f"\n !!! {error} !!! \n")
-        arg_parser.print_help()
+        if isinstance(arg_parser, ArgumentParser):
+            arg_parser.print_help()
 
     except Exception as error:  # pylint: disable=broad-exception-caught
         print(f"\n !!! {error} !!! \n")
-        arg_parser.print_help()
+        if isinstance(arg_parser, ArgumentParser):
+            arg_parser.print_help()

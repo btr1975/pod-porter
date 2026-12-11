@@ -2,7 +2,7 @@
 Pod Porter Main Application
 """
 
-from typing import List, Optional, Dict
+from typing import Any, List, Optional, TypedDict
 from pathlib import Path
 import json
 import os
@@ -15,6 +15,7 @@ from pod_porter.util.schemas import MapSchema
 
 JSON_SCHEMA_FORMAT_CHECKERS = Draft202012Validator.FORMAT_CHECKER
 COMPOSE_SPEC: Path = Path(__file__).parent.joinpath("render").joinpath("compose_spec").joinpath("compose-spec.json")
+ComposeData = dict[str, dict[str, Any]]
 
 
 def validate_json_against_schema(values_data: dict, json_schema: dict) -> None:
@@ -33,7 +34,7 @@ def validate_json_against_schema(values_data: dict, json_schema: dict) -> None:
     except ValidationError as err:
         readable_error = (
             f"Error in validating compose file!\nArgument Error: {err.args}\n"
-            f"In Schema Path: {'.'.join(err.absolute_path)}"
+            f"In Schema Path: {'.'.join(map(str, err.absolute_path))}"
         )
         raise ValueError(readable_error) from err
 
@@ -60,7 +61,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     ) -> None:
         self._name = os.path.basename(path)
         self._top_level = top_level
-        self._top_level_path = os.path.abspath(top_level_path)
+        self._top_level_path = os.path.abspath(top_level_path or path)
         self._temp_working_directory = create_temp_working_directory()
         self._path = os.path.abspath(path)
         self._release_name = release_name or "release-name"
@@ -73,7 +74,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
         self._templates = self._get_templates(templates_path=os.path.join(self._path, "templates"))
         self._pre_render()
         self._templates_pre_render = self._get_templates(templates_path=self._temp_working_directory)
-        self._compose = {}
+        self._compose: ComposeData = {}
         self._services = self._get_service_templates()
         self._configs = self._get_config_templates()
         self._volumes = self._get_volume_templates()
@@ -106,35 +107,35 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 
         validate_json_against_schema(values_data=values_data, json_schema=json_schema)
 
-    def get_services(self) -> dict:
+    def get_services(self) -> ComposeData:
         """Get the services data
 
         :returns: The services data
         """
         return self._services
 
-    def get_configs(self) -> dict:
+    def get_configs(self) -> ComposeData:
         """Get the configs data
 
         :returns: The configs data
         """
         return self._configs
 
-    def get_volumes(self) -> dict:
+    def get_volumes(self) -> ComposeData:
         """Get the volumes data
 
         :returns: The volumes data
         """
         return self._volumes
 
-    def get_secrets(self) -> dict:
+    def get_secrets(self) -> ComposeData:
         """Get the secrets data
 
         :returns: The secrets data
         """
         return self._secrets
 
-    def get_networks(self) -> dict:
+    def get_networks(self) -> ComposeData:
         """Get the networks data
 
         :returns: The networks data
@@ -156,7 +157,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
         return self._map_data
 
     @staticmethod
-    def get_yaml_data(path: str) -> dict:
+    def get_yaml_data(path: str) -> dict[str, Any]:
         """Load the data from a yaml file and return it
 
         :param path: The path to the yaml file
@@ -191,19 +192,20 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 
         :returns: The data for the compose type
         """
-        services = {compose_type: {}}
+        services: ComposeData = {compose_type: {}}
         for template in self._templates_pre_render:
             template_dict = self.get_yaml_data(template)
 
             if not template_dict:
                 continue
 
-            if template_dict.get(compose_type):
-                services.get(compose_type).update(template_dict[compose_type])
+            compose_data = template_dict.get(compose_type)
+            if isinstance(compose_data, dict):
+                services[compose_type].update(compose_data)
 
         return services
 
-    def _get_service_templates(self) -> dict:
+    def _get_service_templates(self) -> ComposeData:
         """Get the service data from the templates
 
         :returns: The service data from the templates
@@ -214,7 +216,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 
         return services
 
-    def _get_volume_templates(self) -> dict:
+    def _get_volume_templates(self) -> ComposeData:
         """Get the volume data from the templates
 
         :returns: The volume data from the templates
@@ -225,7 +227,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 
         return volumes
 
-    def _get_network_templates(self) -> dict:
+    def _get_network_templates(self) -> ComposeData:
         """Get the network data from the templates
 
         :returns: The network data from the templates
@@ -236,7 +238,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 
         return networks
 
-    def _get_config_templates(self) -> dict:
+    def _get_config_templates(self) -> ComposeData:
         """Get the config data from the templates
 
         :returns: The config data from the templates
@@ -247,7 +249,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 
         return configs
 
-    def _get_secrets_templates(self) -> dict:
+    def _get_secrets_templates(self) -> ComposeData:
         """Get the secrets data from the templates
 
         :returns: The secrets data from the templates
@@ -270,7 +272,7 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 
         return MapSchema(**self.get_yaml_data(map_path))
 
-    def _get_values(self, values_override: Optional[str] = None) -> dict:
+    def _get_values(self, values_override: Optional[str] = None) -> dict[str, Any]:
         """Load the values.yaml file and return the data
 
         :returns: The data from the values.yaml
@@ -284,24 +286,21 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
         if not os.path.isfile(values_path):
             raise FileNotFoundError(f"values file '{values_path}' not found")
 
-        initial_values = self.get_yaml_data(values_path)
+        initial_values: dict[str, Any] = self.get_yaml_data(values_path)
+        sub_map_values = initial_values.get("sub_map_values")
+        values: dict[str, Any]
 
         if self._top_level:
             values = initial_values
             self.validate_value_json_schema(values_data=values, values_path=values_path)
 
-        elif not self._top_level and not initial_values.get("sub_map_values"):
-            values_path = os.path.join(self._path, "values.yaml")
-            values = self.get_yaml_data(values_path)
-            self.validate_value_json_schema(values_data=values, values_path=values_path)
-
-        elif not self._top_level and not initial_values.get("sub_map_values").get(self._name):
+        elif not isinstance(sub_map_values, dict) or not sub_map_values.get(self._name):
             values_path = os.path.join(self._path, "values.yaml")
             values = self.get_yaml_data(values_path)
             self.validate_value_json_schema(values_data=values, values_path=values_path)
 
         else:
-            values = self.get_yaml_data(values_path).get("sub_map_values").get(self._name)
+            values = sub_map_values[self._name]
 
         return {"values": values, "release": {"name": self._release_name}}
 
@@ -321,6 +320,11 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
             )
 
 
+class _MapEntry(TypedDict):
+    map_obj: _PorterMap
+    map_name: str
+
+
 class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     """A class to represent the PorterMapRunner for collecting and running maps
 
@@ -333,20 +337,15 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     def __init__(self, path: str, release_name: Optional[str] = None, values_override: Optional[str] = None) -> None:
         self._path = path
         self._release_name = release_name or "release-name"
-        if values_override:
-            self._values_override = os.path.abspath(values_override)
-
-        else:
-            self._values_override = None
-
-        self._toplevel_map_data = None
+        self._values_override: Optional[str] = os.path.abspath(values_override) if values_override else None
+        self._toplevel_map_data: Optional[MapSchema] = None
         self._all_maps = self._collect_maps()
-        self._services = {"services": {}}
-        self._configs = {"configs": {}}
-        self._volumes = {"volumes": {}}
-        self._secrets = {"secrets": {}}
-        self._networks = {"networks": {}}
-        self._compose = {}
+        self._services: ComposeData = {"services": {}}
+        self._configs: ComposeData = {"configs": {}}
+        self._volumes: ComposeData = {"volumes": {}}
+        self._secrets: ComposeData = {"secrets": {}}
+        self._networks: ComposeData = {"networks": {}}
+        self._compose: ComposeData = {}
         self._merge_maps()
 
     def __repr__(self) -> str:
@@ -361,9 +360,11 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
 
         :returns: The map data
         """
+        if self._toplevel_map_data is None:
+            raise RuntimeError("top-level map data is not initialized")
         return self._toplevel_map_data
 
-    def _collect_maps(self) -> List[Dict]:
+    def _collect_maps(self) -> List[_MapEntry]:
         """Collect all the maps in the directory
 
         :returns: A list of PorterMap objects
@@ -377,7 +378,7 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
 
         self._toplevel_map_data = top_level_map.get_map_data()
 
-        maps = [{"map_obj": top_level_map, "map_name": os.path.basename(self._path)}]
+        maps: List[_MapEntry] = [{"map_obj": top_level_map, "map_name": os.path.basename(self._path)}]
 
         if os.path.isdir(os.path.join(self._path, "maps")):
             for single_map in os.listdir(os.path.join(self._path, "maps")):
@@ -443,12 +444,13 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
         :returns: Nothing
         """
         for single_map in self._all_maps:
-            self._services["services"].update(single_map.get("map_obj").get_services().get("services"))
-            self._configs["configs"].update(single_map.get("map_obj").get_configs().get("configs"))
-            self._volumes["volumes"].update(single_map.get("map_obj").get_volumes().get("volumes"))
-            self._secrets["secrets"].update(single_map.get("map_obj").get_secrets().get("secrets"))
-            self._networks["networks"].update(single_map.get("map_obj").get_networks().get("networks"))
-            delete_temp_working_directory(single_map.get("map_obj").get_temp_working_directory())
+            map_obj = single_map["map_obj"]
+            self._services["services"].update(map_obj.get_services().get("services", {}))
+            self._configs["configs"].update(map_obj.get_configs().get("configs", {}))
+            self._volumes["volumes"].update(map_obj.get_volumes().get("volumes", {}))
+            self._secrets["secrets"].update(map_obj.get_secrets().get("secrets", {}))
+            self._networks["networks"].update(map_obj.get_networks().get("networks", {}))
+            delete_temp_working_directory(map_obj.get_temp_working_directory())
         self._compose.update(self._services)
         self._compose.update(self._configs)
         self._compose.update(self._volumes)

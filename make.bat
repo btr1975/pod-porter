@@ -1,13 +1,14 @@
 @ECHO OFF
 REM Makefile for project needs
 REM Author: Ben Trachtenberg
-REM Version: 2.0.0
+REM Version: 2.0.1
 REM
 
 IF "%1" == "all" (
     uv run black pod_porter/
     uv run black tests/
     uv run pylint pod_porter\
+    uv run mypy pod_porter\
     uv run pytest --cov --cov-report=html -vvv
     uv run bandit -c pyproject.toml -r pod_porter\
     uv export --no-dev --no-emit-project --no-editable > requirements.txt
@@ -32,6 +33,11 @@ IF "%1" == "pylint" (
 
 IF "%1" == "pytest" (
     uv run pytest --cov -vvv
+    GOTO END
+)
+
+IF "%1" == "mypy" (
+    uv run mypy pod_porter\
     GOTO END
 )
 

@@ -57,6 +57,7 @@ dependencies = [
 dev = [
     "bandit>=1.9.4",
     "black",
+    "mypy>=2.4.1",
     "myst-parser",
     "pylint",
     "pytest-cov",
@@ -64,6 +65,8 @@ dev = [
     "sphinx-rtd-theme",
     "sphinxcontrib-mermaid",
     "tomli; python_version < '3.11'",
+    "types-jsonschema>=4.26.0.20261006",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [project.urls]

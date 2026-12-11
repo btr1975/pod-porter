@@ -1,10 +1,10 @@
 # Makefile for project needs
 # Author: Ben Trachtenberg
-# Version: 2.0.0
+# Version: 2.0.1
 #
 
 .PHONY: all info build build-container coverage format pylint pytest start-container stop-container remove-container \
-        gh-pages check-security pip-export
+        gh-pages check-security pip-export mypy
 
 info:
 	@echo "make options"
@@ -20,7 +20,7 @@ info:
 	@echo "    remove-container    To remove the container"
 
 
-all: format pylint coverage check-security pip-export
+all: format pylint mypy coverage check-security pip-export
 
 build:
 	@uv build --wheel --sdist
@@ -37,6 +37,9 @@ pylint:
 
 pytest:
 	@uv run pytest --cov -vvv
+
+mypy:
+	@uv run mypy pod_porter/
 
 check-security:
 	@uv run bandit -c pyproject.toml -r pod_porter/
