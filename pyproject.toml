@@ -1,15 +1,14 @@
 [build-system]
 requires = [
-    "setuptools>=67.6.0",
-    "wheel>=0.40.0"
+    "uv_build>=0.13.5,<0.14.0",
 ]
-build-backend = "setuptools.build_meta"
+build-backend = "uv_build"
 
 [project]
 name = "pod-porter"
-dynamic = ["readme"]
-version = "1.0.0"
-requires-python = ">=3.10"
+readme = "README.md"
+version = "1.0.1"
+requires-python = ">=3.11"
 description = "Like Helm but for Container Compose Files"
 keywords = [
     "docker",
@@ -42,11 +41,11 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",]
+    "Programming Language :: Python :: 3.14",
+]
 
 dependencies = [
     "jinja2~=3.1.6",
@@ -76,21 +75,9 @@ Tracker = "https://github.com/btr1975/pod-porter/issues"
 [project.scripts]
 pod-porter = "pod_porter:cli"
 
-
-[tool.setuptools.packages.find]
-include = [
-    "pod_porter*",
-]
-
-# Add or remove file extensions to include the data
-[tool.setuptools.package-data]
-"*" = ["*.j2", "*.json"]
-
-[tool.setuptools]
-zip-safe = false
-
-[tool.setuptools.dynamic]
-readme = {file = "README.md", content-type = "text/markdown"}
+[tool.uv.build-backend]
+module-root = ""
+module-name = "pod_porter"
 
 [tool.pytest.ini_options]
 addopts = "--strict-markers"

@@ -9,7 +9,7 @@ IF "%1" == "all" (
     uv run black tests/
     uv run pylint pod_porter\
     uv run pytest --cov --cov-report=html -vvv
-    uv run bandit -c pyproject.toml -r .
+    uv run bandit -c pyproject.toml -r pod_porter\
     uv export --no-dev --no-emit-project --no-editable > requirements.txt
     uv export --no-emit-project --no-editable > requirements-dev.txt
     GOTO END
@@ -42,7 +42,7 @@ IF "%1" == "format" (
 )
 
 IF "%1" == "check-security" (
-    uv run bandit -c pyproject.toml -r .
+    uv run bandit -c pyproject.toml -r pod_porter\
     GOTO END
 )
 

@@ -39,7 +39,7 @@ pytest:
 	@uv run pytest --cov -vvv
 
 check-security:
-	@uv run bandit -c pyproject.toml -r .
+	@uv run bandit -c pyproject.toml -r pod_porter/
 
 pip-export:
 	@uv export --no-dev --no-emit-project --no-editable > requirements.txt
