@@ -12,23 +12,20 @@ import yaml
 
 @dataclass
 class _BaseSchema:
-    """Base Dataclass Schema"""
+    """Base dataclass schema."""
 
     def dict(self) -> dict:
         """Get a dict representation of the Dataclass
 
-        :rtype: dict
         :returns: A dict representation of the Dataclass
         """
         return self.__dict__
 
-    def json(self, pretty=False) -> str:
+    def json(self, pretty: bool = False) -> str:
         """Get a JSON representation of the Dataclass
 
-        :type pretty: bool
         :param pretty: Get pretty JSON
 
-        :rtype: str
         :returns: A JSON representation of the Dataclass
         """
         if pretty:
@@ -42,7 +39,6 @@ class _BaseSchema:
     def yaml(self) -> str:
         """Get a YAML representation of the Dataclass
 
-        :rtype: str
         :returns: A YAML representation of the Dataclass
         """
         return yaml.safe_dump(self.dict(), indent=2)
@@ -51,10 +47,12 @@ class _BaseSchema:
     def validate_string(name: str, value: str) -> None:
         """Validate a string
 
-        :type value: str
         :param value: Value to validate
-        :type name: str
         :param name: Name of the value
+
+        :returns: Nothing; it validates the value
+
+        :raises TypeError: If the value is not a string
         """
         if not isinstance(value, str):
             raise TypeError(f"{name} must be a string, but received {type(value)}")
@@ -63,10 +61,12 @@ class _BaseSchema:
     def validate_string_no_spaces(name: str, value: str) -> None:
         """Validate a string to have no spaces
 
-        :type value: str
         :param value: Value to validate
-        :type name: str
         :param name: Name of the value
+
+        :returns: Nothing; it validates the value
+
+        :raises ValueError: If the value contains spaces
         """
         regex = re.compile(r"^\S+$")
 
@@ -77,10 +77,12 @@ class _BaseSchema:
     def validate_string_no_spaces_begin_end(name: str, value: str) -> None:
         """Validate a string to have no spaces at the beginning or end
 
-        :type value: str
         :param value: Value to validate
-        :type name: str
         :param name: Name of the value
+
+        :returns: Nothing; it validates the value
+
+        :raises ValueError: If the value starts or ends with spaces
         """
         regex = re.compile(r"^\S.*\S$")
 
@@ -91,10 +93,12 @@ class _BaseSchema:
     def validate_api_version(name: str, value: str) -> None:
         """Validate the api version
 
-        :type value: str
         :param value: Value to validate
-        :type name: str
         :param name: Name of the value
+
+        :returns: Nothing; it validates the value
+
+        :raises ValueError: If the API version is unsupported
         """
         allowed_versions = ["v1"]
 
@@ -105,10 +109,12 @@ class _BaseSchema:
     def validate_semantic_version(name: str, value: str) -> None:
         """Validate a string is a semantic version
 
-        :type value: str
         :param value: Value to validate
-        :type name: str
         :param name: Name of the value
+
+        :returns: Nothing; it validates the value
+
+        :raises ValueError: If the value is not a semantic version
         """
         regex = re.compile(r"^\d+\.\d+\.\d+$")
 
@@ -120,16 +126,13 @@ class _BaseSchema:
 class MapSchema(_BaseSchema):
     """Map.yaml Schema
 
-    :type api_version: Literal["v1"]
-    :cvar api_version: Name of the Inventory
-    :type name: str
-    :cvar name: Name of the Inventory
-    :type description: str
-    :cvar description: Description of the Inventory
-    :type version: str
-    :cvar version: Description of the Inventory
-    :type app_version: str
-    :cvar app_version: Description of the Inventory
+    :cvar api_version: Name of the inventory
+    :cvar name: Name of the inventory
+    :cvar description: Description of the inventory
+    :cvar version: Version of the inventory
+    :cvar app_version: Application version of the inventory
+
+    :returns: Nothing; it defines the map schema
     """
 
     api_version: Literal["v1"]
@@ -138,7 +141,14 @@ class MapSchema(_BaseSchema):
     version: str
     app_version: str
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
+        """Validate the map schema fields.
+
+        :returns: Nothing; it validates the schema fields
+
+        :raises TypeError: If a field has an invalid type
+        :raises ValueError: If a field has an invalid value
+        """
         self.validate_api_version("api_version", self.api_version)
         self.validate_string_no_spaces("name", self.name)
         self.validate_string_no_spaces_begin_end("description", self.description)

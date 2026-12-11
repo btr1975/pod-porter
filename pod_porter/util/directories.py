@@ -11,8 +11,9 @@ from uuid import uuid4
 def create_temp_working_directory() -> str:
     """Create a temporary working directory
 
-    :rtype: str
     :returns: The path to the temporary working directory
+
+    :raises OSError: If the temporary working directory cannot be created
     """
     working_directory = Path(tempfile.gettempdir()).joinpath(str(uuid4()))
     working_directory.mkdir(exist_ok=True)
@@ -23,10 +24,10 @@ def create_temp_working_directory() -> str:
 def delete_temp_working_directory(working_directory: str) -> None:
     """Delete the temporary working directory
 
-    :type working_directory: str
     :param working_directory: The path to the temporary working
 
-    :rtype: None
-    :returns: Nothing it deletes the directory
+    :returns: Nothing; it deletes the directory
+
+    :raises OSError: If the temporary working directory cannot be deleted
     """
     shutil.rmtree(working_directory)

@@ -20,15 +20,12 @@ COMPOSE_SPEC: Path = Path(__file__).parent.joinpath("render").joinpath("compose_
 def validate_json_against_schema(values_data: dict, json_schema: dict) -> None:
     """Validate a data set against a JSON schema
 
-    :type values_data: dict
     :param values_data: The data to validate
-    :type json_schema: dict
     :param json_schema: The schema to validate against
 
-    :rtype: None
     :returns: Nothing
 
-    :raises: ValueError: If the validation fails
+    :raises ValueError: If the validation fails
     """
     try:
         validate(instance=values_data, schema=json_schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
@@ -44,18 +41,12 @@ def validate_json_against_schema(values_data: dict, json_schema: dict) -> None:
 class _PorterMap:  # pylint: disable=too-many-instance-attributes
     """A class to represent the PorterMap
 
-    :type path: str
     :param path: The path to the directory containing the map.yaml and values.yaml files
-    :type release_name: Optional[str] = None
     :param release_name: The name of the release
-    :type values_override: values_override: Optional[str] = None
     :param values_override: The path to the yaml to override with
-    :type top_level: bool = True
     :param top_level: If the map is a top level map
-    :type top_level_path: Optional[str] = None
     :param top_level_path: The path to the top level map
 
-    :rtype: None
     :returns: Nothing
     """
 
@@ -92,7 +83,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def __repr__(self) -> str:
         """Return the string representation of the object
 
-        :rtype: str
         :returns: The string representation of the object
         """
         return f'PorterMap(path="{self._path}", release_name="{self._release_name}")'
@@ -101,12 +91,9 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def validate_value_json_schema(values_data: dict, values_path: str) -> None:
         """Validate data against a JSON schema.
 
-        :type values_data: dict
         :param values_data: The values data to validate
-        :type values_path: str
         :param values_path: The path to the values file
 
-        :rtype: None
         :returns: Nothing it validates the JSON data against the JSON schema
         """
         json_schema_path = os.path.join(os.path.split(values_path)[0], "values-schema.json")
@@ -122,7 +109,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_services(self) -> dict:
         """Get the services data
 
-        :rtype: dict
         :returns: The services data
         """
         return self._services
@@ -130,7 +116,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_configs(self) -> dict:
         """Get the configs data
 
-        :rtype: dict
         :returns: The configs data
         """
         return self._configs
@@ -138,7 +123,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_volumes(self) -> dict:
         """Get the volumes data
 
-        :rtype: dict
         :returns: The volumes data
         """
         return self._volumes
@@ -146,7 +130,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_secrets(self) -> dict:
         """Get the secrets data
 
-        :rtype: dict
         :returns: The secrets data
         """
         return self._secrets
@@ -154,7 +137,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_networks(self) -> dict:
         """Get the networks data
 
-        :rtype: dict
         :returns: The networks data
         """
         return self._networks
@@ -162,7 +144,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_temp_working_directory(self) -> str:
         """Get the temp working directory
 
-        :rtype: str
         :returns: The working directory
         """
         return self._temp_working_directory
@@ -170,7 +151,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_map_data(self) -> MapSchema:
         """Get the map data
 
-        :rtype: MapSchema
         :returns: The map data
         """
         return self._map_data
@@ -179,10 +159,8 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def get_yaml_data(path: str) -> dict:
         """Load the data from a yaml file and return it
 
-        :type path: str
         :param path: The path to the yaml file
 
-        :rtype: dict
         :returns: The data from the yaml
         """
         with open(path, "r", encoding="utf-8") as file:
@@ -194,10 +172,8 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_templates(templates_path: str) -> List[str]:
         """Get a list of all the template files in the templates directory
 
-        :type templates_path: str
         :param templates_path: The path to the templates directory
 
-        :rtype: List[str]
         :returns: A list of all the template files in the templates directory
         """
         template_files = []
@@ -211,10 +187,8 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_compose_type_data(self, compose_type: str) -> dict:
         """Get the data for a specific compose type from the templates
 
-        :type compose_type: str
         :param compose_type: The compose type to get the data for
 
-        :rtype: dict
         :returns: The data for the compose type
         """
         services = {compose_type: {}}
@@ -232,7 +206,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_service_templates(self) -> dict:
         """Get the service data from the templates
 
-        :rtype: dict
         :returns: The service data from the templates
         """
         services = self._get_compose_type_data("services")
@@ -244,7 +217,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_volume_templates(self) -> dict:
         """Get the volume data from the templates
 
-        :rtype: dict
         :returns: The volume data from the templates
         """
         volumes = self._get_compose_type_data("volumes")
@@ -256,7 +228,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_network_templates(self) -> dict:
         """Get the network data from the templates
 
-        :rtype: dict
         :returns: The network data from the templates
         """
         networks = self._get_compose_type_data("networks")
@@ -268,7 +239,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_config_templates(self) -> dict:
         """Get the config data from the templates
 
-        :rtype: dict
         :returns: The config data from the templates
         """
         configs = self._get_compose_type_data("configs")
@@ -280,7 +250,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_secrets_templates(self) -> dict:
         """Get the secrets data from the templates
 
-        :rtype: dict
         :returns: The secrets data from the templates
         """
         secrets = self._get_compose_type_data("secrets")
@@ -292,7 +261,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_map(self) -> MapSchema:
         """Load the map.yaml file and return the data
 
-        :rtype: MapSchema
         :returns: The validated data from the map.yaml
         """
         map_path = os.path.join(self._path, "Map.yaml")
@@ -305,7 +273,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _get_values(self, values_override: Optional[str] = None) -> dict:
         """Load the values.yaml file and return the data
 
-        :rtype: dict
         :returns: The data from the values.yaml
         """
         if not values_override:
@@ -341,7 +308,6 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
     def _pre_render(self) -> None:
         """Pre-render the templates from the map
 
-        :rtype: None
         :returns: Nothing it writes rendered templates to the temp working directory
         """
         templates_path = os.path.join(self._path, "templates")
@@ -358,12 +324,9 @@ class _PorterMap:  # pylint: disable=too-many-instance-attributes
 class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     """A class to represent the PorterMapRunner for collecting and running maps
 
-    :type path: str
     :param path: The path to the directory containing the map.yaml and values.yaml files
-    :type release_name: Optional[str] = None
     :param release_name: The name of the release
 
-    :rtype: None
     :returns: Nothing
     """
 
@@ -389,7 +352,6 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     def __repr__(self) -> str:
         """Return the string representation of the object
 
-        :rtype: str
         :returns: The string representation of the object
         """
         return f'PorterMapRunner(path="{self._path}", release_name="{self._release_name}")'
@@ -397,7 +359,6 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     def get_map_data(self) -> MapSchema:
         """Get the map data
 
-        :rtype: MapSchema
         :returns: The map data
         """
         return self._toplevel_map_data
@@ -405,7 +366,6 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     def _collect_maps(self) -> List[Dict]:
         """Collect all the maps in the directory
 
-        :rtype: List[Dict]
         :returns: A list of PorterMap objects
         """
         top_level_map = _PorterMap(
@@ -450,10 +410,8 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
         """Validate the created compose data against the compose spec JSON schema
         https://github.com/compose-spec/compose-spec/blob/main/schema/compose-spec.json
 
-        :type compose_data: dict
         :param compose_data: The compose data
 
-        :rtype: None
         :returns: Nothing it validates the JSON data against the JSON schema
         """
         if not COMPOSE_SPEC.is_file():
@@ -467,7 +425,6 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     def render_compose(self) -> str:
         """Render the compose file
 
-        :rtype: str
         :returns: The rendered compose file
         """
         render_obj = Render()
@@ -483,7 +440,6 @@ class PorterMapsRunner:  # pylint: disable=too-many-instance-attributes
     def _merge_maps(self) -> None:
         """Merge all the maps into a single compose file
 
-        :rtype: None
         :returns: Nothing
         """
         for single_map in self._all_maps:

@@ -10,15 +10,11 @@ def jinja2_rendering(app: Sphinx, docname: str, source: list) -> None:
     """Render Jinja2 in .rst files before the Sphinx magic.
     THIS ONLY WORKS IN HTML RENDERING
 
-    :type app: sphinx.application.Sphinx
     :param app: Sphinx application context
-    :type docname: String
     :param docname: Name of the document being rendered
-    :type source: List
     :param source: Source of the document being rendered
 
-    :rtype: None
-    :return: Nothing
+    :returns: Nothing; it renders the source document in place
     """
     if app.builder.format != 'html':
         return
@@ -31,10 +27,8 @@ def jinja2_rendering(app: Sphinx, docname: str, source: list) -> None:
 def setup(app: Sphinx) -> None:
     """Setup the Jinja2 rendering extension.
 
-    :type app: sphinx.application.Sphinx
     :param app: Sphinx application context
 
-    :rtype: None
-    :return: Nothing
+    :returns: Nothing; it registers the source-read handler
     """
     app.connect('source-read', jinja2_rendering)

@@ -12,15 +12,13 @@ from pod_porter.render.render import Render
 def write_file(path: str, file_name: str, data: str) -> None:
     """Write data to a file
 
-    :type path: str
     :param path: The path to the file
-    :type file_name: str
     :param file_name: The name of the file
-    :type data: str
     :param data: The data to write to the file
 
-    :rtype: None
-    :returns: Nothing it writes the data to the file
+    :returns: Nothing; it writes the data to the file
+
+    :raises OSError: If the file cannot be written
     """
     with open(os.path.join(path, file_name), "w", encoding="utf-8", newline="\n") as file:
         file.write(data)
@@ -29,11 +27,11 @@ def write_file(path: str, file_name: str, data: str) -> None:
 def get_ignore_patterns(ignore_file_path: str) -> list:
     """Get the list of files and directories to ignore
 
-    :type ignore_file_path: str
     :param ignore_file_path: The path to the ignore file
 
-    :rtype: list
     :returns: A list of files and directories to ignore
+
+    :raises OSError: If the ignore file cannot be read
     """
     ignore_list = []
     if not os.path.isfile(ignore_file_path):
@@ -55,12 +53,9 @@ def get_ignore_patterns(ignore_file_path: str) -> list:
 def should_ignore(path: str, patterns: list) -> bool:
     """Check if a file or directory should be ignored
 
-    :type path: str
     :param path: The full path to the file or directory
-    :type patterns: list
     :param patterns: The list of files and directories to ignore
 
-    :rtype: bool
     :returns: True if the file or directory should be ignored, False otherwise
     """
     for pattern in patterns:
@@ -80,11 +75,11 @@ def should_ignore(path: str, patterns: list) -> bool:
 def create_new_map(map_name_and_path: str) -> None:
     """Create a new map
 
-    :type map_name_and_path: str
     :param map_name_and_path: The full path to create the new map
 
-    :rtype: None
-    :returns: Nothing it creates the new map
+    :returns: Nothing; it creates the new map
+
+    :raises OSError: If the map directory or its files cannot be created
     """
     os.makedirs(map_name_and_path)
     map_templates_path = os.path.join(map_name_and_path, "templates")
@@ -109,15 +104,13 @@ def create_new_map(map_name_and_path: str) -> None:
 def create_tar_gz_file(path: str, file_name: str, output_path: str) -> None:
     """Create a tar.gz file
 
-    :type path: str
     :param path: The path to the directory to tar.gz
-    :type file_name: str
     :param file_name: The name of the file
-    :type output_path: str
     :param output_path: The path to save the tar.gz file
 
-    :rtype: None
-    :returns: Nothing it creates the tar.gz file
+    :returns: Nothing; it creates the tar.gz file
+
+    :raises OSError: If the source directory or archive cannot be accessed
     """
     exclude_patters = get_ignore_patterns(os.path.join(path, ".porterignore"))
     with tarfile.open(os.path.join(output_path, file_name), "w:gz") as tar:
@@ -164,13 +157,13 @@ def _validate_tar_member(member: tarfile.TarInfo, output_root: str) -> None:
 def extract_tar_gz_file(path: str, output_path: str) -> None:
     """Extract a tar.gz file
 
-    :type path: str
     :param path: The full path to the tar.gz
-    :type output_path: str
     :param output_path: The path to save the extracted files
 
-    :rtype: None
-    :returns: Nothing it extracts the tar.gz file
+    :returns: Nothing; it extracts the tar.gz file
+
+    :raises OSError: If the archive cannot be read or extracted
+    :raises ValueError: If the archive contains an unsafe member
     """
     output_root = os.path.realpath(output_path)
     with tarfile.open(path, "r:gz") as tar:

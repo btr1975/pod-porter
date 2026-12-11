@@ -15,10 +15,8 @@ from pod_porter.util.file_read_write import write_file, create_tar_gz_file, extr
 def common_sub_parser_map_arguments(sub_arg_parser: ArgumentParser) -> None:
     """Add common arguments to a sub parser
 
-    :type sub_arg_parser: ArgumentParser
     :param sub_arg_parser: The sub parser to add the arguments to
 
-    :rtype: None
     :returns: Nothing it appends the arguments to the sub parser
     """
     sub_arg_parser.add_argument("-m", "--map", required=True, help="Path to the map")
@@ -27,10 +25,8 @@ def common_sub_parser_map_arguments(sub_arg_parser: ArgumentParser) -> None:
 def common_sub_parser_arguments(sub_arg_parser: ArgumentParser) -> None:
     """Add common arguments to a sub parser
 
-    :type sub_arg_parser: ArgumentParser
     :param sub_arg_parser: The sub parser to add the arguments to
 
-    :rtype: None
     :returns: Nothing it appends the arguments to the sub parser
     """
     sub_arg_parser.add_argument("-n", "--name", required=True, help="Release name")
@@ -47,10 +43,8 @@ def common_sub_parser_arguments(sub_arg_parser: ArgumentParser) -> None:
 def common_sub_parser_output_path(sub_arg_parser: ArgumentParser) -> None:
     """Add common arguments to a sub parser
 
-    :type sub_arg_parser: ArgumentParser
     :param sub_arg_parser: The sub parser to add the arguments to
 
-    :rtype: None
     :returns: Nothing it appends the arguments to the sub parser
     """
     sub_arg_parser.add_argument("-o", "--output", required=True, help="Path to output file/files")
@@ -59,7 +53,6 @@ def common_sub_parser_output_path(sub_arg_parser: ArgumentParser) -> None:
 def cli_argument_parser() -> ArgumentParser:
     """Function to create the argument parser
 
-    :rtype: ArgumentParser
     :returns: The argument parser
     """
     arg_parser = ArgumentParser(description=f"pod-porter version: {version('pod-porter')}")
@@ -118,7 +111,6 @@ def cli_argument_parser() -> ArgumentParser:
 def cli() -> None:  # pragma: no cover # pylint: disable=too-many-branches,too-many-statements
     """Function to run the command line
 
-    :rtype: None
     :returns: Nothing it is the CLI
     """
     arg_parser = None

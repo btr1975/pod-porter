@@ -11,11 +11,9 @@ from jinja2 import Environment, FileSystemLoader, BaseLoader, select_autoescape
 class Render:
     """Render the templates class
 
-    :type templates_dir: Optional[str] = None
     :param templates_dir: The directory where the templates are located
 
-    :rtype: None
-    :returns: Nothing
+    :returns: Nothing; it initializes the template rendering environments
     """
 
     BASE_DIRECTORY = os.path.abspath(os.path.dirname(__file__))
@@ -34,7 +32,6 @@ class Render:
     def __set_template_file_render_environment(self) -> Environment:
         """Private method to set the template file render environment
 
-        :rtype: jinja2.Environment
         :returns: The template file render environment
         """
         return Environment(
@@ -48,7 +45,6 @@ class Render:
     def __set_template_string_render_environment() -> Environment:
         """Private method to set the template string render environment
 
-        :rtype: jinja2.Environment
         :returns: The template file render environment
         """
         return Environment(
@@ -61,27 +57,25 @@ class Render:
     def from_file(self, template_name: str, render_vars: dict) -> str:
         """Render the template from a file
 
-        :type template_name: str
         :param template_name: The name of the template to render
-        :type render_vars: dict
         :param render_vars: The variables to render the template with
 
-        :rtype: str
         :returns: The rendered template
+
+        :raises jinja2.TemplateNotFound: If the template cannot be found
         """
         template = self.env_file_render.get_template(name=template_name)
         return template.render(render_vars)
 
-    def from_string(self, template_string: str, render_vars: dict):
+    def from_string(self, template_string: str, render_vars: dict) -> str:
         """Render the template from a string
 
-        :type template_string: str
         :param template_string: The string of the template to render
-        :type render_vars: dict
         :param render_vars: The variables to render the template with
 
-        :rtype: str
         :returns: The rendered template
+
+        :raises jinja2.TemplateError: If the template cannot be rendered
         """
         template = self.env_string_render.from_string(source=template_string)
         return template.render(render_vars)
