@@ -3,6 +3,7 @@ utility functions for reading and writing files
 """
 
 import os
+import sys
 import tarfile
 import fnmatch
 from pod_porter.render.render import Render
@@ -147,5 +148,23 @@ def extract_tar_gz_file(path: str, output_path: str) -> None:
     :rtype: None
     :returns: Nothing it extracts the tar.gz file
     """
+    output_root = os.path.realpath(output_path)
     with tarfile.open(path, "r:gz") as tar:
-        tar.extractall(path=output_path)
+        for member in tar.getmembers():
+            member_path = os.path.realpath(os.path.join(output_root, member.name))
+
+            try:
+                is_within_output = os.path.commonpath((output_root, member_path)) == output_root
+            except ValueError as error:
+                raise ValueError(f"Archive member escapes output path: {member.name}") from error
+
+            if not is_within_output:
+                raise ValueError(f"Archive member escapes output path: {member.name}")
+
+            if not (member.isdir() or member.isreg()):
+                raise ValueError(f"Unsupported archive member type: {member.name}")
+
+            if sys.version_info >= (3, 12):
+                tar.extract(member, path=output_root, filter="data")
+            else:
+                tar.extract(member, path=output_root)

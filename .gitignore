@@ -139,3 +139,7 @@ temp_*.py
 temp_values.yaml
 
 temp_structure/
+
+# Uses UV for packaging
+requirements.txt
+requirements-dev.txt
